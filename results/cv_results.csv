@@ -1,0 +1,6 @@
+,Accuracy,Precision,Recall,F1
+Random Forest,0.862,0.863,0.899,0.879
+Logistic Regression,0.843,0.858,0.862,0.859
+KNN,0.827,0.844,0.849,0.844
+MLP,0.716,0.706,0.864,0.773
+Baseline (majority),0.553,0.553,1.0,0.712
