@@ -2,8 +2,6 @@
 
 Predicting heart disease from routine, non-invasive clinical measurements, and identifying which indicators matter most for early screening.
 
-UCLA CS M148 (Introduction to Data Science), Project 2.
-
 ![Permutation importance](figures/9_permutation_importance.png)
 
 ## Research Question
