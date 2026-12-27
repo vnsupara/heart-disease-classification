@@ -84,7 +84,3 @@ This prints the results and saves the plots to `figures/`.
 - **Not a diagnostic tool:** treat it as an exploratory screening aid.
 
 
-
-## License
-
-Code: MIT. Data: CC BY 4.0 (original authors via Kaggle).
