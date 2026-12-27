@@ -21,6 +21,9 @@ Best model: **Random Forest** (100 trees, max depth 5), selected by 5-fold strat
 **Held-out test set (n=184)**
 
 | Metric | Value | Bootstrap 95% CI |
+|---|---|---|
+| Accuracy | 0.880 | |
+| Precision | 0.877 | |
 | **Recall** | **0.912** | [0.854, 0.963] |
 | F1 | 0.894 | [0.848, 0.933] |
 
