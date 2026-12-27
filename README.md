@@ -2,8 +2,6 @@
 
 Predicting heart disease from routine, non-invasive clinical measurements, and identifying which indicators matter most for early screening.
 
-![Permutation importance](figures/permutation_importance.png)
-
 ## Research Question
 
 How well can routine checkups and non-invasive vital signs predict heart disease, and which clinical indicators are the most important warning signs for early screening?
@@ -23,9 +21,6 @@ Best model: **Random Forest** (100 trees, max depth 5), selected by 5-fold strat
 **Held-out test set (n=184)**
 
 | Metric | Value | Bootstrap 95% CI |
-|---|---|---|
-| Accuracy | 0.880 | |
-| Precision | 0.877 | |
 | **Recall** | **0.912** | [0.854, 0.963] |
 | F1 | 0.894 | [0.848, 0.933] |
 
@@ -66,38 +61,19 @@ Best model: **Random Forest** (100 trees, max depth 5), selected by 5-fold strat
 6. **Modeling:** baseline, Logistic Regression, KNN, Random Forest and MLP, tuned with `GridSearchCV` over 5-fold stratified CV. Continuous features are standardized for the scale-sensitive models.
 7. **Evaluation:** test-set metrics, bootstrap 95% confidence intervals, a calibration curve with ECE, prediction entropy, and MDI and permutation feature importance.
 
-## Repo Layout
+Cleaning steps:
+1. Remove 272 exact duplicates.
+2. Drop the 1 row with resting BP = 0.
+3. Impute cholesterol = 0 with the median for the patient's (sex, chest pain type) group, fit on training data only.
 
-```
-├── data/heart_data.csv
-├── src/heartcls/
-│   ├── data.py          # load, clean, dedupe, stratified split
-│   ├── preprocess.py    # leak-free GroupMedianImputer + scaling pipeline
-│   ├── models.py        # model zoo + hyperparameter grids
-│   ├── evaluate.py      # CV, bootstrap CI, ECE, entropy
-│   └── plots.py         # EDA + evaluation figures
-├── scripts/
-│   ├── train.py         # end-to-end run → results/ + figures/
-│   └── predict.py       # score new patients from a CSV
-├── tests/               # pytest sanity checks
-├── notebooks/           # exploratory notebook
-├── reports/             # report + presentation (PDF)
-├── figures/             # generated plots
-└── results/             # cv_results.csv, metrics.json
-```
-
-## Usage
+## Run
 
 ```bash
-git clone https://github.com/vnsupara/heart-disease-classification.git
-cd heart-disease-classification
-python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-
-python scripts/train.py                    # full pipeline, ~30 s
-python scripts/predict.py my_patients.csv  # CSV with the 11 feature columns
-pytest -q
+python heart_disease.py
 ```
+
+This prints the results and saves the plots to `figures/`.
 
 ## Limitations
 
