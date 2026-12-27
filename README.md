@@ -61,11 +61,6 @@ Best model: **Random Forest** (100 trees, max depth 5), selected by 5-fold strat
 6. **Modeling:** baseline, Logistic Regression, KNN, Random Forest and MLP, tuned with `GridSearchCV` over 5-fold stratified CV. Continuous features are standardized for the scale-sensitive models.
 7. **Evaluation:** test-set metrics, bootstrap 95% confidence intervals, a calibration curve with ECE, prediction entropy, and MDI and permutation feature importance.
 
-Cleaning steps:
-1. Remove 272 exact duplicates.
-2. Drop the 1 row with resting BP = 0.
-3. Impute cholesterol = 0 with the median for the patient's (sex, chest pain type) group, fit on training data only.
-
 ## Run
 
 ```bash
