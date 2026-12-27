@@ -2,6 +2,10 @@
 
 Predicting heart disease from routine, non-invasive clinical measurements, and identifying which indicators matter most for early screening.
 
+UCLA CS M148 (Introduction to Data Science), Project 2.
+
+![Permutation importance](figures/9_permutation_importance.png)
+
 ## Research Question
 
 How well can routine checkups and non-invasive vital signs predict heart disease, and which clinical indicators are the most important warning signs for early screening?
@@ -13,9 +17,9 @@ Best model: **Random Forest** (100 trees, max depth 5), selected by 5-fold strat
 | Model | CV Accuracy | CV Precision | CV Recall | CV F1 |
 |---|---|---|---|---|
 | **Random Forest** | **0.862** | **0.863** | **0.899** | **0.879** |
-| Logistic Regression | 0.847 | 0.863 | 0.864 | 0.862 |
+| Logistic Regression | 0.843 | 0.858 | 0.862 | 0.859 |
 | KNN (k=31) | 0.827 | 0.844 | 0.849 | 0.844 |
-| MLP (32 hidden, α=1) | 0.735 | 0.729 | 0.844 | 0.780 |
+| MLP (32 hidden, α=1) | 0.716 | 0.706 | 0.864 | 0.773 |
 | Baseline (majority) | 0.553 | 0.553 | 1.000 | 0.712 |
 
 **Held-out test set (n=184)**
@@ -27,10 +31,9 @@ Best model: **Random Forest** (100 trees, max depth 5), selected by 5-fold strat
 | **Recall** | **0.912** | [0.854, 0.963] |
 | F1 | 0.894 | [0.848, 0.933] |
 
-- Expected calibration error: 0.078
-- Mean prediction entropy: 0.63
-
-**Top predictors:** ST slope dominates, followed by chest pain type, oldpeak (ST depression), exercise-induced angina and max heart rate. Cholesterol and resting BP add little.
+- **CV stability:** small standard deviations (F1 0.879 ± 0.018, recall 0.899 ± 0.029).
+- **Calibration:** expected calibration error 0.078, and mean prediction entropy 0.63.
+- **Top predictors:** ST slope and chest pain type, followed by oldpeak, exercise angina and max heart rate.
 
 **Why recall:** in screening, a missed case (false negative) costs more than a false alarm. Recall is the primary metric, and F1 is used for model selection so precision isn't sacrificed.
 
@@ -54,24 +57,36 @@ Best model: **Random Forest** (100 trees, max depth 5), selected by 5-fold strat
 
 ## Methodology
 
-1. **Deduplication:** the five source datasets overlap, so the file has 272 exact duplicate rows. These are removed so the same patient can't appear in both train and test (1,190 → 918 rows).
+1. **Duplicates:** the five sources overlap, so the file has 272 exact duplicate rows. These are removed so the same patient can't appear in both train and test.
 2. **Missing values**
-   - Drop the single row with resting BP = 0, which is missing completely at random (917 rows remain).
-   - Treat cholesterol = 0 (concentrated in one cohort, likely MAR) as missing. Impute it with the median for the patient's (sex, chest pain type) group, learned on training folds only.
-3. **Outliers:** the Z-score method (|z| > 3) flags extreme but plausible values, so they are kept.
-4. **Leakage audit:** the highest correlation with the target is ST slope (r ≈ 0.5). That makes it a strong predictor, not leakage, so all features are kept.
-5. **Split:** a stratified 80/20 train/test split. All preprocessing lives inside a scikit-learn `Pipeline`, so nothing is fit on validation or test data.
-6. **Modeling:** baseline, Logistic Regression, KNN, Random Forest and MLP, tuned with `GridSearchCV` over 5-fold stratified CV. Continuous features are standardized for the scale-sensitive models.
-7. **Evaluation:** test-set metrics, bootstrap 95% confidence intervals, a calibration curve with ECE, prediction entropy, and MDI and permutation feature importance.
+   - Drop the single row with resting BP = 0 (MCAR). This leaves 917 rows.
+   - Treat cholesterol = 0 (171 rows, concentrated in one cohort, likely MAR) as missing. Impute it with the median for the patient's (sex, chest pain type) group, learned on training data only.
+3. **Outliers:**
+   - The Z-score method (|z| > 3) flags 28 extreme but plausible rows, which are kept.
+   - The IQR method over-flags the binary and ordinal columns, so it isn't used.
+4. **Leakage audit:** the highest correlation with the target is ST slope (r ≈ 0.55). That makes it a strong predictor, not leakage.
+5. **Split and scaling:** a stratified 80/20 split. Continuous features are standardized inside a scikit-learn `Pipeline` for the scale-sensitive models (Logistic Regression, KNN, MLP).
+6. **Modeling:** a majority baseline, Logistic Regression, KNN, Random Forest and MLP, tuned with `GridSearchCV` over 5-fold stratified CV.
+7. **Evaluation:** confusion matrix, CV mean ± std, bootstrap 95% CIs, a calibration curve with ECE, prediction entropy, and MDI and permutation feature importance.
+
+## Project Structure
+
+| File | Purpose |
+|---|---|
+| `preprocessing.py` | Missingness, duplicates, outliers, leakage audit, split, pipelines |
+| `eda.py` | Exploratory plots |
+| `train.py` | Model tuning and comparison, saves the best model |
+| `evaluate.py` | Test metrics, CV stability, bootstrap, calibration, entropy, feature importance |
+| `main.py` | Runs everything in order |
 
 ## Run
 
 ```bash
 pip install -r requirements.txt
-python heart_disease.py
+python main.py
 ```
 
-This prints the results and saves the plots to `figures/`.
+Each step can also run on its own, in this order: `preprocessing.py`, `eda.py`, `train.py`, `evaluate.py`. Figures are saved to `figures/` and results to `results/`.
 
 ## Limitations
 
@@ -81,6 +96,4 @@ This prints the results and saves the plots to `figures/`.
   - Measurement bias: five sites with different protocols.
   - Confounding: a limited feature set.
 - **No external validation:** the model hasn't been tested on any outside cohort.
-- **Not a diagnostic tool:** treat it as an exploratory screening aid.
-
-
+- **Not a diagnostic tool:** treat it as a supplementary screening aid.
